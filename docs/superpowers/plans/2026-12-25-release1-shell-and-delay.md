@@ -6,7 +6,7 @@
 
 **Architecture:** DSP lives in JUCE-free C++ under `src/dsp/` so it is unit-tested with a plain test executable. The JUCE processor owns parameters (APVTS), the chain order and per-slot crossfades; the editor draws chain tiles and the selected effect's panel. GitHub Actions builds the VST3 on Windows; the container builds the same code on Linux to catch errors first.
 
-**Tech Stack:** C++20, JUCE 9.0.7 (CMake FetchContent), CMake ≥3.22, GitHub Actions `windows-latest` (MSVC).
+**Tech Stack:** C++20, JUCE 9.0.7 (CMake FetchContent), CMake ≥3.22, GitHub Actions `windows-latest` (MSVC)
 
 **Spec:** `docs/superpowers/specs/2026-12-25-brokeboy-design.md`
 
