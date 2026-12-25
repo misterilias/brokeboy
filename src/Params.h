@@ -48,7 +48,8 @@ inline juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout
 
     NormalisableRange<float> outRange (-24.0f, 12.0f, 0.1f);
     layout.add (std::make_unique<AudioParameterFloat> (id (ParamIDs::masterOut), "Output", outRange, 0.0f,
-        AudioParameterFloatAttributes().withLabel ("dB")));
+        AudioParameterFloatAttributes().withLabel ("dB")
+            .withStringFromValueFunction ([] (float v, int) { return String (v, 1) + " dB"; })));
 
     layout.add (std::make_unique<AudioParameterBool> (id (ParamIDs::delayOn), "Delay On", true));
     layout.add (std::make_unique<AudioParameterBool> (id (ParamIDs::satOn), "Saturate On", false));

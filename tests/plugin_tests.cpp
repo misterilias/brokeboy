@@ -1,6 +1,7 @@
 #include "TestKit.h"
 #include "PluginProcessor.h"
 #include "Params.h"
+#include "PluginEditor.h"
 #include <juce_audio_utils/juce_audio_utils.h>
 #include <cmath>
 
@@ -114,6 +115,45 @@ TEST(monoBusWorks)
         p.processBlock (buf, midi);
         CHECK(finite (buf));
     }
+}
+
+static int countNonBackground (const juce::Image& img)
+{
+    int n = 0;
+    for (int y = 0; y < img.getHeight(); y += 2)
+        for (int x = 0; x < img.getWidth(); x += 2)
+            if (img.getPixelAt (x, y).getBrightness() > 0.25f) ++n;
+    return n;
+}
+
+static void savePng (const juce::Image& img, const char* name)
+{
+    juce::File f = juce::File (BROKEBOY_BUILD_DIR).getChildFile (name);
+    f.deleteFile();
+    juce::FileOutputStream out (f);
+    juce::PNGImageFormat().writeImageToStream (img, out);
+}
+
+TEST(editorSnapshot)
+{
+    BrokeboyProcessor p;
+    std::unique_ptr<juce::AudioProcessorEditor> ed (p.createEditor());
+    auto* editor = dynamic_cast<BrokeboyEditor*> (ed.get());
+    CHECK(editor != nullptr);
+    if (editor == nullptr) return;
+    CHECK(editor->getWidth() == 820 && editor->getHeight() == 460);
+
+    auto closed = editor->createComponentSnapshot (editor->getLocalBounds(), true, 2.0f);
+    savePng (closed, "editor.png");
+    CHECK(countNonBackground (closed) > 2000);
+
+    editor->setAdvancedVisible (true);
+    auto open = editor->createComponentSnapshot (editor->getLocalBounds(), true, 2.0f);
+    savePng (open, "editor-advanced.png");
+    CHECK(countNonBackground (open) > countNonBackground (closed));
+
+    editor->selectSlot (SlotCrush);
+    savePng (editor->createComponentSnapshot (editor->getLocalBounds(), true, 2.0f), "editor-crush.png");
 }
 
 int main()
