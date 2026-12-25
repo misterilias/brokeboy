@@ -2,6 +2,7 @@
 #include "DelayTime.h"
 #include "Smoother.h"
 #include "TapeDelay.h"
+#include "ChainOrder.h"
 #include <algorithm>
 #include <cmath>
 #include <random>
@@ -175,6 +176,22 @@ TEST(monoWorks)
     auto out = run (in, p);
     CHECK(allFinite (out));
     CHECK(energy (out[0], 4600, 5400) > 0.1);
+}
+
+// ---- ChainOrder ------------------------------------------------------------
+TEST(chainOrderMoveAndParse)
+{
+    ChainOrder o;
+    CHECK(o.toString() == "0,1,2,3");
+    o.move (0, 3);
+    CHECK(o.toString() == "1,2,3,0");
+    o.move (3, 1);
+    CHECK(o.toString() == "1,0,2,3");
+    CHECK(ChainOrder::parse ("3,2,1,0").toString() == "3,2,1,0");
+    CHECK(ChainOrder::parse ("9,x").toString() == "0,1,2,3");
+    CHECK(ChainOrder::parse ("0,0,1,2").toString() == "0,1,2,3");
+    CHECK(ChainOrder::unpack (ChainOrder::parse ("2,3,0,1").pack()).toString() == "2,3,0,1");
+    CHECK(ChainOrder::unpack (0xFFFFFFFFu).toString() == "0,1,2,3");
 }
 
 int main() { return testkit::runAll(); }
