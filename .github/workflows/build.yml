@@ -1,0 +1,33 @@
+name: Build Brokeboy
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache JUCE download
+        uses: actions/cache@v4
+        with:
+          path: build/_deps
+          key: juce-${{ hashFiles('CMakeLists.txt') }}
+
+      - name: Configure
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Upload Brokeboy.vst3
+        uses: actions/upload-artifact@v4
+        with:
+          name: Brokeboy-vst3
+          path: build/Brokeboy_artefacts/Release/VST3/
+          if-no-files-found: error
