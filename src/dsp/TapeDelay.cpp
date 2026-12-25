@@ -131,7 +131,10 @@ void TapeDelay::process (float* const* channels, int numChannels, int numSamples
         if (stereo) lines[1].buf[(size_t) writePos] = std::clamp (wR, -safetyLimit, safetyLimit);
         writePos = (writePos + 1) % size;
 
-        channels[0][n] = dryL * (1.0f - wet) + outL * duckGain * wet;
-        if (stereo) channels[1][n] = dryR * (1.0f - wet) + outR * duckGain * wet;
+        // Dry stays at full level up to 50% mix, echoes reach full level at 50%.
+        const float dryGain = std::min (1.0f, 2.0f * (1.0f - wet));
+        const float wetGain = std::min (1.0f, 2.0f * wet) * duckGain;
+        channels[0][n] = dryL * dryGain + outL * wetGain;
+        if (stereo) channels[1][n] = dryR * dryGain + outR * wetGain;
     }
 }

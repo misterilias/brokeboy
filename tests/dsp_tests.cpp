@@ -113,6 +113,16 @@ TEST(mixZeroIsDry)
     CHECK(run (in, p) == in);
 }
 
+TEST(lowMixKeepsDryFull)
+{
+    auto in = noise (4000, 0.5f);
+    auto p = cleanParams(); p.mix = 0.3f;
+    auto out = run (in, p);
+    bool same = true;
+    for (int i = 0; i < 4000; ++i) if (std::abs (out[0][i] - in[0][i]) > 1e-6f) same = false; // before first echo
+    CHECK(same);
+}
+
 TEST(silenceStaysSilent)
 {
     auto p = cleanParams(); p.dirt = 1.0f; p.wobble = 1.0f; p.feedback = 1.0f;
